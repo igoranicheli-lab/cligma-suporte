@@ -1,0 +1,54 @@
+diff --git a/flutter/lib/common.dart b/flutter/lib/common.dart
+index 17dc0fc..79a10d7 100644
+--- a/flutter/lib/common.dart
++++ b/flutter/lib/common.dart
+@@ -3061,7 +3061,7 @@ int versionCmp(String v1, String v2) {
+ }
+ 
+ String getWindowName({WindowType? overrideType}) {
+-  final name = bind.mainGetAppNameSync();
++  const name = 'Grupo Cligma - Suporte Remoto';
+   switch (overrideType ?? kWindowType) {
+     case WindowType.Main:
+       return name;
+@@ -3848,7 +3848,7 @@ class _LogoState extends State<_Logo> {
+             },
+           );
+           return Container(
+-            constraints: BoxConstraints(maxWidth: 300, maxHeight: 60),
++            constraints: BoxConstraints(maxWidth: 220, maxHeight: 200),
+             child: image,
+           ).marginOnly(left: 12, right: 12, top: 12);
+         }
+diff --git a/flutter/lib/main.dart b/flutter/lib/main.dart
+index 09250a8..a58f097 100644
+--- a/flutter/lib/main.dart
++++ b/flutter/lib/main.dart
+@@ -497,7 +497,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
+           debugShowCheckedModeBanner: false,
+           title: isWeb
+               ? '${bind.mainGetAppNameSync()} Web Client V2 (Preview)'
+-              : bind.mainGetAppNameSync(),
++              : 'Grupo Cligma - Suporte Remoto',
+           theme: MyTheme.lightTheme,
+           darkTheme: MyTheme.darkTheme,
+           themeMode: MyTheme.currentThemeMode(),
+diff --git a/flutter/windows/runner/Runner.rc b/flutter/windows/runner/Runner.rc
+index 88d1854..1a6ee40 100644
+--- a/flutter/windows/runner/Runner.rc
++++ b/flutter/windows/runner/Runner.rc
+@@ -90,12 +90,12 @@ BEGIN
+         BLOCK "040904e4"
+         BEGIN
+             VALUE "CompanyName", "Purslane Tech Pte. Ltd." "\0"
+-            VALUE "FileDescription", "RustDesk Remote Desktop" "\0"
++            VALUE "FileDescription", "Grupo Cligma - Suporte Remoto" "\0"
+             VALUE "FileVersion", VERSION_AS_STRING "\0"
+             VALUE "InternalName", "rustdesk" "\0"
+             VALUE "LegalCopyright", "Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved." "\0"
+             VALUE "OriginalFilename", "rustdesk.exe" "\0"
+-            VALUE "ProductName", "RustDesk" "\0"
++            VALUE "ProductName", "Grupo Cligma - Suporte Remoto" "\0"
+             VALUE "ProductVersion", VERSION_AS_STRING "\0"
+         END
+     END
