@@ -176,6 +176,14 @@ jobs:
 
         cp _cligma/cligma/logo.png flutter/assets/logo.png
 
+        cp _cligma/cligma/recursos/res/icon.ico res/icon.ico
+
+        cp _cligma/cligma/recursos/res/tray-icon.ico res/tray-icon.ico
+
+        cp _cligma/cligma/recursos/res/icon.png res/icon.png
+
+        cp _cligma/cligma/recursos/flutter/windows/runner/resources/app_icon.ico flutter/windows/runner/resources/app_icon.ico
+
         git diff --check
 
         '
