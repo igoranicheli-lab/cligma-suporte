@@ -74,7 +74,7 @@ index 0f62d1e..3419f35 100644
          return None;
      }
 diff --git a/src/platform/windows.rs b/src/platform/windows.rs
-index a09783d..1ed0e22 100644
+index a09783d..dffc049 100644
 --- a/src/platform/windows.rs
 +++ b/src/platform/windows.rs
 @@ -1678,11 +1678,11 @@ pub fn install_me(options: &str, path: String, silent: bool, debug: bool) -> Res
@@ -91,6 +91,15 @@ index a09783d..1ed0e22 100644
      )?;
      let (tray_shortcut_commands, tray_shortcut_file) =
          staged_tray_shortcut_commands(&app_name, &exe, shortcut_icon_location.as_deref())?;
+@@ -1694,7 +1694,7 @@ pub fn install_me(options: &str, path: String, silent: bool, debug: bool) -> Res
+         shortcuts = format!(
+             "copy /Y \"{}\\{}.lnk\" \"%PUBLIC%\\Desktop\\\"",
+             tmp_path,
+-            crate::get_app_name()
++            "Suporte Cligma"
+         );
+         reg_value_desktop_shortcuts = "1".to_owned();
+     }
 @@ -1702,8 +1702,8 @@ pub fn install_me(options: &str, path: String, silent: bool, debug: bool) -> Res
          shortcuts = format!(
              "{shortcuts}
@@ -113,8 +122,11 @@ index a09783d..1ed0e22 100644
  if exist \"{tmp_path}\\{app_name} Tray.lnk\" del /f /q \"{tmp_path}\\{app_name} Tray.lnk\"
          "
      );
-@@ -1781,7 +1781,7 @@ md \"{path}\"
+@@ -1779,9 +1779,10 @@ copy /Y \"{tmp_path}\\{app_name} Tray.lnk\" \"%PROGRAMDATA%\\Microsoft\\Windows\
+ chcp 65001
+ md \"{path}\"
  {copy_exe}
++{rename_exe}
  reg add {subkey} /f
  reg add {subkey} /f /v DisplayIcon /t REG_SZ /d \"{display_icon}\"
 -reg add {subkey} /f /v DisplayName /t REG_SZ /d \"{app_name}\"
@@ -122,7 +134,7 @@ index a09783d..1ed0e22 100644
  reg add {subkey} /f /v DisplayVersion /t REG_SZ /d \"{version}\"
  reg add {subkey} /f /v Version /t REG_SZ /d \"{version}\"
  reg add {subkey} /f /v BuildDate /t REG_SZ /d \"{build_date}\"
-@@ -1797,7 +1797,7 @@ reg add {subkey} /f /v WindowsInstaller /t REG_DWORD /d 0
+@@ -1797,7 +1798,7 @@ reg add {subkey} /f /v WindowsInstaller /t REG_DWORD /d 0
  {uninstall_shortcut_commands}
  {tray_shortcuts}
  {shortcuts}
@@ -131,7 +143,15 @@ index a09783d..1ed0e22 100644
  {dels}
  {import_config}
  {after_install}
-@@ -1902,7 +1902,7 @@ fn get_uninstall(kill_self: bool, uninstall_printer: bool) -> ResultType<String>
+@@ -1810,6 +1811,7 @@ copy /Y \"{tmp_path}\\Uninstall {app_name}.lnk\" \"{path}\\\"
+         sleep = if debug { "timeout 300" } else { "" },
+         dels = if debug { "" } else { &dels },
+         copy_exe = copy_exe_cmd(&src_exe, &exe, &path)?,
++        rename_exe = rename_exe_cmd(&src_exe, &path)?,
+         import_config = get_import_config(&exe),
+     );
+     run_cmds(
+@@ -1902,7 +1904,7 @@ fn get_uninstall(kill_self: bool, uninstall_printer: bool) -> ResultType<String>
      {uninstall_amyuni_idd}
      if exist \"{path}\" rd /s /q \"{path}\"
      if exist \"{start_menu}\" rd /s /q \"{start_menu}\"
