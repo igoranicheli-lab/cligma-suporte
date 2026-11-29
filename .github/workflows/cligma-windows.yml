@@ -48,9 +48,9 @@ jobs:
         submodules: recursive
         persist-credentials: false
     - name: Install prerequisites
-      run: "sudo apt-get install ca-certificates -y\nsudo apt-get update -y\nsudo apt-get install -y \\\n  clang \\\n  cmake\
-        \ \\\n  curl \\\n  gcc \\\n  git \\\n  g++ \\\n  libclang-dev \\\n  libgtk-3-dev \\\n  llvm-dev \\\n  nasm \\\n  ninja-build\
-        \ \\\n  pkg-config \\\n  wget\n"
+      run: "sudo apt-get install ca-certificates -y\nsudo apt-get update -y\nsudo apt-get install -y \\\n  clang\
+        \ \\\n  cmake \\\n  curl \\\n  gcc \\\n  git \\\n  g++ \\\n  libclang-dev \\\n  libgtk-3-dev \\\n  llvm-dev\
+        \ \\\n  nasm \\\n  ninja-build \\\n  pkg-config \\\n  wget\n"
     - name: Install Rust toolchain
       uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9
       with:
@@ -76,11 +76,11 @@ jobs:
       shell: bash
       run: "cargo install cargo-expand --version ${{ env.CARGO_EXPAND_VERSION }} --locked\ncargo install flutter_rust_bridge_codegen\
         \ --version ${{ env.FLUTTER_RUST_BRIDGE_VERSION }} --features \"uuid\" --locked\nif [[ \"${{ matrix.job.flutter-version\
-        \ }}\" == \"3.22.3\" ]]; then\n  # Default Flutter 3.22.3: extended_text 14 needs a newer Dart, so downgrade for resolution.\n\
-        \  sed -i -e 's/extended_text: 14.0.0/extended_text: 13.0.0/g' flutter/pubspec.yaml\nelse\n  # Flutter 3.44 bridge\
-        \ for Windows/macOS arm64: match those builds' source/pubspec state so\n  # the generated *.freezed.dart compiles\
-        \ against the same Flutter/freezed they resolve.\n  bash .github/patches/apply_flutter_3.44_source_patches.sh\nfi\n\
-        pushd flutter && flutter pub get && popd\n"
+        \ }}\" == \"3.22.3\" ]]; then\n  # Default Flutter 3.22.3: extended_text 14 needs a newer Dart, so downgrade\
+        \ for resolution.\n  sed -i -e 's/extended_text: 14.0.0/extended_text: 13.0.0/g' flutter/pubspec.yaml\n\
+        else\n  # Flutter 3.44 bridge for Windows/macOS arm64: match those builds' source/pubspec state so\n  #\
+        \ the generated *.freezed.dart compiles against the same Flutter/freezed they resolve.\n  bash .github/patches/apply_flutter_3.44_source_patches.sh\n\
+        fi\npushd flutter && flutter pub get && popd\n"
     - name: Run flutter rust bridge
       run: '~/.cargo/bin/flutter_rust_bridge_codegen --rust-input ./src/flutter_ffi.rs --dart-output ./flutter/lib/generated_bridge.dart
         --c-output ./flutter/macos/Runner/bridge_generated.h
@@ -162,6 +162,12 @@ jobs:
         ref: 95cca3f661f635b3cc85c04935fe8d96d8f432ef
         submodules: recursive
         persist-credentials: false
+    - name: Guardar receita desta compilacao
+      uses: actions/checkout@v4
+      with:
+        ref: ${{ github.sha }}
+        path: _cligma_recipe
+        persist-credentials: false
     - name: Obter personalizacao Cligma
       uses: actions/checkout@v4
       with:
@@ -201,7 +207,8 @@ jobs:
       uses: subosito/flutter-action@2783a3f08e1baf891508463f8c6653c258246225
       with:
         channel: stable
-        flutter-version: ${{ matrix.job.arch == 'aarch64' && env.FLUTTER_WINDOWS_ARM_VERSION || env.FLUTTER_VERSION }}
+        flutter-version: ${{ matrix.job.arch == 'aarch64' && env.FLUTTER_WINDOWS_ARM_VERSION || env.FLUTTER_VERSION
+          }}
         architecture: x64
     - name: Replace engine with rustdesk custom flutter engine
       if: ${{ matrix.job.arch == 'x86_64' }}
@@ -209,8 +216,8 @@ jobs:
 
         flutter precache --windows
 
-        Invoke-WebRequest -Uri https://github.com/rustdesk/engine/releases/download/main/windows-x64-release.zip -OutFile
-        windows-x64-release.zip
+        Invoke-WebRequest -Uri https://github.com/rustdesk/engine/releases/download/main/windows-x64-release.zip
+        -OutFile windows-x64-release.zip
 
         Expand-Archive -Path windows-x64-release.zip -DestinationPath windows-x64-release
 
@@ -220,9 +227,9 @@ jobs:
     - name: Patch flutter
       if: ${{ matrix.job.arch == 'x86_64' }}
       shell: bash
-      run: "cp .github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff $(dirname $(dirname $(which flutter)))\ncd $(dirname\
-        \ $(dirname $(which flutter)))\nif [[ \"3.24.5\" == ${{env.FLUTTER_VERSION}} ]]; then\n  git apply flutter_3.24.4_dropdown_menu_enableFilter.diff\n\
-        fi\n"
+      run: "cp .github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff $(dirname $(dirname $(which flutter)))\n\
+        cd $(dirname $(dirname $(which flutter)))\nif [[ \"3.24.5\" == ${{env.FLUTTER_VERSION}} ]]; then\n  git\
+        \ apply flutter_3.24.4_dropdown_menu_enableFilter.diff\nfi\n"
     - name: Install Rust toolchain
       uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9
       with:
@@ -242,45 +249,55 @@ jobs:
       env:
         VCPKG_DEFAULT_HOST_TRIPLET: ${{ matrix.job.vcpkg-triplet }}
       run: "if ! $VCPKG_ROOT/vcpkg \\\n  install \\\n  --triplet ${{ matrix.job.vcpkg-triplet }} \\\n  --x-install-root=\"\
-        $VCPKG_ROOT/installed\"; then\n  find \"${VCPKG_ROOT}/\" -name \"*.log\" | while read -r _1; do\n    echo \"$_1:\"\
-        \n    echo \"======\"\n    cat \"$_1\"\n    echo \"======\"\n    echo \"\"\n  done\n  exit 1\nfi\nhead -n 100 \"${VCPKG_ROOT}/buildtrees/ffmpeg/build-${{\
-        \ matrix.job.vcpkg-triplet }}-rel-out.log\" || true\n"
+        $VCPKG_ROOT/installed\"; then\n  find \"${VCPKG_ROOT}/\" -name \"*.log\" | while read -r _1; do\n    echo\
+        \ \"$_1:\"\n    echo \"======\"\n    cat \"$_1\"\n    echo \"======\"\n    echo \"\"\n  done\n  exit 1\n\
+        fi\nhead -n 100 \"${VCPKG_ROOT}/buildtrees/ffmpeg/build-${{ matrix.job.vcpkg-triplet }}-rel-out.log\" ||\
+        \ true\n"
       shell: bash
     - name: Build rustdesk
-      run: "# Windows: build RustDesk\n# --hwcodec is shared by all Windows targets; per-target extras (e.g. --vram) come\
-        \ from the matrix\npython3 .\\build.py --portable --flutter --skip-portable-pack --hwcodec ${{ matrix.job.build-args\
-        \ }}\nmv ./flutter/build/windows/${{ matrix.job.flutter-arch }}/runner/Release ./rustdesk\n\n# Download usbmmidd_v2.zip\
-        \ and extract it to ./rustdesk\nInvoke-WebRequest -Uri https://github.com/rustdesk-org/rdev/releases/download/usbmmidd_v2/usbmmidd_v2.zip\
-        \ -OutFile usbmmidd_v2.zip\nExpand-Archive usbmmidd_v2.zip -DestinationPath .\nRemove-Item -Path usbmmidd_v2\\Win32\
-        \ -Recurse\nRemove-Item -Path \"usbmmidd_v2\\deviceinstaller64.exe\", \"usbmmidd_v2\\deviceinstaller.exe\", \"usbmmidd_v2\\\
-        usbmmidd.bat\"\nmv -Force .\\usbmmidd_v2 ./rustdesk\n\n# Download printer driver files and extract them to ./rustdesk\n\
-        try {\n  Invoke-WebRequest -Uri https://github.com/rustdesk/hbb_common/releases/download/driver/rustdesk_printer_driver_v4-1.4.zip\
+      run: "# Windows: build RustDesk\n# --hwcodec is shared by all Windows targets; per-target extras (e.g. --vram)\
+        \ come from the matrix\npython3 .\\build.py --portable --flutter --skip-portable-pack --hwcodec ${{ matrix.job.build-args\
+        \ }}\nmv ./flutter/build/windows/${{ matrix.job.flutter-arch }}/runner/Release ./rustdesk\n\n# Download\
+        \ usbmmidd_v2.zip and extract it to ./rustdesk\nInvoke-WebRequest -Uri https://github.com/rustdesk-org/rdev/releases/download/usbmmidd_v2/usbmmidd_v2.zip\
+        \ -OutFile usbmmidd_v2.zip\nExpand-Archive usbmmidd_v2.zip -DestinationPath .\nRemove-Item -Path usbmmidd_v2\\\
+        Win32 -Recurse\nRemove-Item -Path \"usbmmidd_v2\\deviceinstaller64.exe\", \"usbmmidd_v2\\deviceinstaller.exe\"\
+        , \"usbmmidd_v2\\usbmmidd.bat\"\nmv -Force .\\usbmmidd_v2 ./rustdesk\n\n# Download printer driver files\
+        \ and extract them to ./rustdesk\ntry {\n  Invoke-WebRequest -Uri https://github.com/rustdesk/hbb_common/releases/download/driver/rustdesk_printer_driver_v4-1.4.zip\
         \ -OutFile rustdesk_printer_driver_v4-1.4.zip\n  Invoke-WebRequest -Uri https://github.com/rustdesk/hbb_common/releases/download/driver/printer_driver_adapter.zip\
         \ -OutFile printer_driver_adapter.zip\n  Invoke-WebRequest -Uri https://github.com/rustdesk/hbb_common/releases/download/driver/sha256sums\
-        \ -OutFile sha256sums\n\n  # Check and move the files\n  $checksum_driver = (Select-String -Path .\\sha256sums -Pattern\
-        \ '^([a-fA-F0-9]{64}) \\*rustdesk_printer_driver_v4-1.4\\.zip$').Matches.Groups[1].Value\n  $downloadsum_driver =\
-        \ Get-FileHash -Path rustdesk_printer_driver_v4-1.4.zip -Algorithm SHA256\n  $checksum_adapter = (Select-String -Path\
-        \ .\\sha256sums -Pattern '^([a-fA-F0-9]{64}) \\*printer_driver_adapter\\.zip$').Matches.Groups[1].Value\n  $downloadsum_adapter\
-        \ = Get-FileHash -Path printer_driver_adapter.zip -Algorithm SHA256\n  if ($checksum_driver -eq $downloadsum_driver.Hash\
-        \ -and $checksum_adapter -eq $downloadsum_adapter.Hash) {\n      Write-Output \"rustdesk_printer_driver_v4-1.4, checksums\
-        \ match, extract the file.\"\n      Expand-Archive rustdesk_printer_driver_v4-1.4.zip -DestinationPath .\n      mkdir\
-        \ ./rustdesk/drivers\n      mv -Force .\\rustdesk_printer_driver_v4-1.4 ./rustdesk/drivers/RustDeskPrinterDriver\n\
-        \      Expand-Archive printer_driver_adapter.zip -DestinationPath .\n      mv -Force .\\printer_driver_adapter.dll\
-        \ ./rustdesk\n  } elseif ($checksum_driver -ne $downloadsum_driver.Hash) {\n      Write-Output \"rustdesk_printer_driver_v4-1.4,\
-        \ checksums do not match, ignore the file.\"\n  } else {\n      Write-Output \"printer_driver_adapter.dll, checksums\
-        \ do not match, ignore the file.\"\n  }\n} catch {\n    Write-Host \"Ingore the printer driver error.\"\n}\n"
+        \ -OutFile sha256sums\n\n  # Check and move the files\n  $checksum_driver = (Select-String -Path .\\sha256sums\
+        \ -Pattern '^([a-fA-F0-9]{64}) \\*rustdesk_printer_driver_v4-1.4\\.zip$').Matches.Groups[1].Value\n  $downloadsum_driver\
+        \ = Get-FileHash -Path rustdesk_printer_driver_v4-1.4.zip -Algorithm SHA256\n  $checksum_adapter = (Select-String\
+        \ -Path .\\sha256sums -Pattern '^([a-fA-F0-9]{64}) \\*printer_driver_adapter\\.zip$').Matches.Groups[1].Value\n\
+        \  $downloadsum_adapter = Get-FileHash -Path printer_driver_adapter.zip -Algorithm SHA256\n  if ($checksum_driver\
+        \ -eq $downloadsum_driver.Hash -and $checksum_adapter -eq $downloadsum_adapter.Hash) {\n      Write-Output\
+        \ \"rustdesk_printer_driver_v4-1.4, checksums match, extract the file.\"\n      Expand-Archive rustdesk_printer_driver_v4-1.4.zip\
+        \ -DestinationPath .\n      mkdir ./rustdesk/drivers\n      mv -Force .\\rustdesk_printer_driver_v4-1.4\
+        \ ./rustdesk/drivers/RustDeskPrinterDriver\n      Expand-Archive printer_driver_adapter.zip -DestinationPath\
+        \ .\n      mv -Force .\\printer_driver_adapter.dll ./rustdesk\n  } elseif ($checksum_driver -ne $downloadsum_driver.Hash)\
+        \ {\n      Write-Output \"rustdesk_printer_driver_v4-1.4, checksums do not match, ignore the file.\"\n \
+        \ } else {\n      Write-Output \"printer_driver_adapter.dll, checksums do not match, ignore the file.\"\n\
+        \  }\n} catch {\n    Write-Host \"Ingore the printer driver error.\"\n}\n"
     - name: find Runner.res
       continue-on-error: true
       shell: bash
-      run: "runner_res=$(find . -name \"Runner.res\");\nif [ \"$runner_res\" == \"\" ]; then\n  echo \"Runner.res: not found\"\
-        ;\nelse\n  echo \"Runner.res: $runner_res\";\n  cp $runner_res ./libs/portable/Runner.res;\n  echo \"list ./libs/portable/Runner.res\"\
-        ;\n  ls -l ./libs/portable/Runner.res;\nfi\n"
+      run: "runner_res=$(find . -name \"Runner.res\");\nif [ \"$runner_res\" == \"\" ]; then\n  echo \"Runner.res:\
+        \ not found\";\nelse\n  echo \"Runner.res: $runner_res\";\n  cp $runner_res ./libs/portable/Runner.res;\n\
+        \  echo \"list ./libs/portable/Runner.res\";\n  ls -l ./libs/portable/Runner.res;\nfi\n"
     - name: Download RustDeskTempTopMostWindow artifacts
       uses: actions/download-artifact@v4
       if: ${{ true }}
       with:
-        name: ${{ matrix.job.arch == 'aarch64' && 'topmostwindow-artifacts-ARM64' || 'topmostwindow-artifacts-x64' }}
+        name: ${{ matrix.job.arch == 'aarch64' && 'topmostwindow-artifacts-ARM64' || 'topmostwindow-artifacts-x64'
+          }}
         path: ./rustdesk
+    - name: Guardar fontes das dependencias e avisos de licenca
+      shell: pwsh
+      run: 'python _cligma/cligma/compilacao/guardar_fontes.py prepare --out "$env:RUNNER_TEMP/cligma-fontes-1.0.1"
+
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+        '
     - name: Upload unsigned
       if: env.UPLOAD_ARTIFACT == 'true'
       uses: actions/upload-artifact@v4
@@ -302,10 +319,18 @@ jobs:
 
         mkdir -p ./SignOutput
 
-        mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.exe
+        mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/rustdesk-${{ env.VERSION }}-${{ matrix.job.arch
+        }}.exe
 
 
         mv ./SignOutput/rustdesk-*.exe ./SignOutput/Grupo-Cligma-Suporte-Remoto.exe
+
+        '
+    - name: Empacotar fontes da mesma compilacao e registrar hashes
+      shell: pwsh
+      run: 'python _cligma/cligma/compilacao/guardar_fontes.py archive --out "$env:RUNNER_TEMP/cligma-fontes-1.0.1"
+
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
         '
     - name: Disponibilizar executavel Cligma
@@ -314,3 +339,14 @@ jobs:
         name: Grupo-Cligma-Suporte-Remoto-Windows-x64
         path: SignOutput/*.exe
         if-no-files-found: error
+    - name: Disponibilizar fontes e verificacao
+      uses: actions/upload-artifact@v4
+      with:
+        name: Grupo-Cligma-Fontes-e-Verificacao-1.0.1
+        path: '${{ runner.temp }}/cligma-fontes-1.0.1/Suporte_Cligma_1.0.1_Fontes_e_Dependencias.zip
+
+          ${{ runner.temp }}/cligma-fontes-1.0.1/VERIFICACAO-DA-COMPILACAO.json
+
+          '
+        if-no-files-found: error
+        compression-level: 0
