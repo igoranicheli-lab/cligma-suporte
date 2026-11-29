@@ -3,6 +3,7 @@ Preparado em 29/11/2026. Este pacote contém fontes e receita; não contém um E
 
 O QUE MUDA
 - Tela principal: versão Cligma, licença e botão visível para obter os fontes gratuitamente.
+- Corrige a rolagem da coluna esquerda em telas pequenas, evitando cortar o botão Instalar.
 - Tela Sobre: aviso de modificação, data, créditos e links para licença e fontes da versão 1.0.1.
 - Instalador: inclui a licença AGPL, avisos encontrados das dependências e endereço dos fontes.
 - Compilação: guarda fontes Cargo e Dart, receitas/fontes nativos disponíveis, arquivos binários externos originais e hashes; gera fontes e EXE da mesma execução.

@@ -186,6 +186,28 @@ diff --git a/flutter/lib/desktop/pages/desktop_home_page.dart b/flutter/lib/desk
        ),
        buildTip(context),
        if (!isOutgoingOnly) buildIDBoard(context),
+@@ -135,14 +151,15 @@
+           children: [
+             Column(
+               children: [
+-                SingleChildScrollView(
+-                  controller: _leftPaneScrollController,
+-                  child: Column(
+-                    key: _childKey,
+-                    children: children,
++                Expanded(
++                  child: SingleChildScrollView(
++                    controller: _leftPaneScrollController,
++                    child: Column(
++                      key: _childKey,
++                      children: children,
++                    ),
+                   ),
+                 ),
+-                Expanded(child: Container())
+               ],
+             ),
+             if (isOutgoingOnly)
 diff --git a/flutter/lib/desktop/pages/desktop_setting_page.dart b/flutter/lib/desktop/pages/desktop_setting_page.dart
 --- a/flutter/lib/desktop/pages/desktop_setting_page.dart
 +++ b/flutter/lib/desktop/pages/desktop_setting_page.dart
