@@ -160,3 +160,149 @@ index a09783d..dffc049 100644
      if exist \"%PROGRAMDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\{app_name} Tray.lnk\" del /f /q \"%PROGRAMDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\{app_name} Tray.lnk\"
      ",
          before_uninstall=get_before_uninstall(kill_self)?,
+diff --git a/flutter/lib/desktop/pages/desktop_home_page.dart b/flutter/lib/desktop/pages/desktop_home_page.dart
+--- a/flutter/lib/desktop/pages/desktop_home_page.dart
++++ b/flutter/lib/desktop/pages/desktop_home_page.dart
+@@ -88,6 +88,22 @@
+       Align(
+         alignment: Alignment.center,
+         child: loadLogo(),
++      ),
++      Padding(
++        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
++        child: Column(
++          children: [
++            const Text('Suporte Cligma 1.0.1 • GNU AGPL v3',
++                textAlign: TextAlign.center,
++                style: TextStyle(fontSize: 11)),
++            TextButton(
++              onPressed: () => launchUrl(Uri.parse(
++                  'https://github.com/igoranicheli-lab/cligma-suporte/releases/tag/cligma-v1.0.1')),
++              child: const Text('Código-fonte desta versão',
++                  textAlign: TextAlign.center),
++            ),
++          ],
++        ),
+       ),
+       buildTip(context),
+       if (!isOutgoingOnly) buildIDBoard(context),
+diff --git a/flutter/lib/desktop/pages/desktop_setting_page.dart b/flutter/lib/desktop/pages/desktop_setting_page.dart
+--- a/flutter/lib/desktop/pages/desktop_setting_page.dart
++++ b/flutter/lib/desktop/pages/desktop_setting_page.dart
+@@ -2596,6 +2596,22 @@
+       return SingleChildScrollView(
+         controller: scrollController,
+         child: _Card(title: translate('About RustDesk'), children: [
++          const SelectionArea(
++            child: Text(
++                'Suporte Cligma 1.0.1 — versão modificada do RustDesk.\n'
++                'Personalização do Grupo Cligma em 29/11/2026.\n'
++                'Distribuído sob a GNU AGPL v3. Créditos originais preservados.'),
++          ),
++          TextButton(
++            onPressed: () => launchUrlString(
++                'https://github.com/igoranicheli-lab/cligma-suporte/releases/tag/cligma-v1.0.1'),
++            child: const Text('Obter o código-fonte desta versão gratuitamente'),
++          ),
++          TextButton(
++            onPressed: () =>
++                launchUrlString('https://www.gnu.org/licenses/agpl-3.0.html'),
++            child: const Text('Ler a licença GNU AGPL v3'),
++          ),
+           Column(
+             crossAxisAlignment: CrossAxisAlignment.start,
+             children: [
+diff --git a/src/common.rs b/src/common.rs
+--- a/src/common.rs
++++ b/src/common.rs
+@@ -2507,6 +2507,7 @@
+ }
+ 
+ pub fn load_custom_client() {
++    crate::cligma_server::initialize();
+     #[cfg(debug_assertions)]
+     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
+         read_custom_client(data.trim());
+diff --git a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -49,6 +49,7 @@
+ #[cfg(not(any(target_os = "android", target_os = "ios")))]
+ pub mod core_main;
+ mod custom_server;
++mod cligma_server;
+ mod lang;
+ #[cfg(not(any(target_os = "android", target_os = "ios")))]
+ mod port_forward;
+diff --git a/src/cligma_server.rs b/src/cligma_server.rs
+new file mode 100644
+--- /dev/null
++++ b/src/cligma_server.rs
+@@ -0,0 +1,67 @@
++use base::config::keys;
++use hbb_common::{config, log};
++use std::collections::HashMap;
++
++const SERVER_DEFAULTS: [(&str, &str); 3] = [
++    (
++        keys::OPTION_CUSTOM_RENDEZVOUS_SERVER,
++        "suportecligma.ddns.net",
++    ),
++    (keys::OPTION_RELAY_SERVER, "suportecligma.ddns.net:21117"),
++    (
++        keys::OPTION_KEY,
++        "mKR8Zo0JTRAZQz9IsvSaiuVg9wqMGeONDfRI+O9f20w=",
++    ),
++];
++
++fn apply_defaults(settings: &mut HashMap<String, String>) {
++    for (key, value) in SERVER_DEFAULTS {
++        settings
++            .entry(key.to_owned())
++            .or_insert_with(|| value.to_owned());
++    }
++}
++
++pub(crate) fn initialize() {
++    let Ok(mut settings) = config::DEFAULT_SETTINGS.write() else {
++        log::error!("Não foi possível carregar os padrões de conexão Cligma");
++        return;
++    };
++    apply_defaults(&mut settings);
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn fresh_client_has_a_complete_server_profile_without_a_shared_password() {
++        let mut settings = HashMap::new();
++        apply_defaults(&mut settings);
++
++        let profile = crate::custom_server::CustomServer {
++            host: settings[keys::OPTION_CUSTOM_RENDEZVOUS_SERVER].clone(),
++            relay: settings[keys::OPTION_RELAY_SERVER].clone(),
++            key: settings[keys::OPTION_KEY].clone(),
++            api: String::new(),
++        };
++        assert_eq!(profile.host, "suportecligma.ddns.net");
++        assert_eq!(profile.relay, format!("{}:21117", profile.host));
++        assert!(crate::common::get_rs_pk(&profile.key).is_some());
++        assert_eq!(settings.len(), 3);
++    }
++
++    #[test]
++    fn existing_settings_and_explicit_customization_are_preserved() {
++        let mut settings = HashMap::from([
++            (keys::OPTION_CUSTOM_RENDEZVOUS_SERVER.to_owned(), "other.example.org".to_owned()),
++            ("unrelated-option".to_owned(), "unchanged".to_owned()),
++        ]);
++        apply_defaults(&mut settings);
++        apply_defaults(&mut settings);
++
++        assert_eq!(settings[keys::OPTION_CUSTOM_RENDEZVOUS_SERVER], "other.example.org");
++        assert_eq!(settings["unrelated-option"], "unchanged");
++        assert_eq!(settings.len(), 4);
++    }
++}

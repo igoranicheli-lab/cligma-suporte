@@ -1,0 +1,24 @@
+CONEXÃO PADRÃO DO SUPORTE CLIGMA 1.0.1
+
+Servidor de ID: suportecligma.ddns.net (porta padrão 21116)
+Servidor de relay: suportecligma.ddns.net:21117
+Chave PÚBLICA: mKR8Zo0JTRAZQz9IsvSaiuVg9wqMGeONDfRI+O9f20w=
+Servidor API: não predefinido; este pacote não exige Server Pro.
+
+Somente a chave pública é incorporada. Não há chave privada, senha do roteador, senha No-IP ou senha fixa de acesso remoto neste pacote.
+O código usa os padrões de configuração já suportados pelo RustDesk. As opções salvas pelo usuário e as personalizações explícitas têm prioridade. Um cliente novo usa Cligma automaticamente; um cliente já configurado para outro servidor conserva suas escolhas.
+Os padrões são carregados antes da inicialização normal do aplicativo e também no carregamento da biblioteca Flutter. Não dependem do nome dado ao arquivo EXE.
+São preservados o sentido de acesso de entrada/saída, a autorização do cliente, senhas, permissões e a negociação de conexão direta/relay.
+
+NO PC QUE HOSPEDA O SERVIDOR
+A configuração local de hosts, a reserva DHCP, o DDNS, o encaminhamento de portas e os serviços hbbs/hbbr existentes continuam necessários. Este pacote não instala o servidor e não altera o modem nem os serviços CligmaHBBS/CligmaHBBR.
+
+TESTE APÓS COMPILAR
+1. Abra o novo EXE em um Windows sem perfil anterior do SuporteCligma (por exemplo, outro usuário Windows).
+2. Confira Configurações > Rede > Servidor de ID/Relay: host, relay e chave devem corresponder aos dados acima, sem preenchimento manual.
+3. Conecte de outra internet a um cliente de teste e confirme autorização, imagem, controle e transferência de arquivos.
+4. Instale, feche e reabra o programa e repita a conexão.
+5. Em instalações já configuradas para o Cligma, confirme que os dados anteriores foram mantidos.
+
+LIMITES DA VERIFICAÇÃO LOCAL
+O patch, os pontos de inicialização e o formato da chave pública foram conferidos. A compilação Windows e o teste de conexão real da versão 1.0.1 dependem da execução no GitHub/Windows; não foram realizados neste ambiente.
