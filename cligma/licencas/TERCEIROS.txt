@@ -1,0 +1,15 @@
+SUPORTE CLIGMA 1.0.1 — AVISOS COMPLEMENTARES, 30/11/2026
+
+Versão modificada do RustDesk pelo Grupo Cligma. Licença principal: GNU AGPL v3. Os componentes de terceiros mantêm as respectivas licenças.
+
+Esta distribuição não inclui printer_driver_adapter.dll nem o pacote RustDeskPrinterDriver. O recurso de impressão remota foi desativado. Controle de tela e transferência de arquivos permanecem disponíveis.
+
+Flutter SDK 3.24.5 e seus pacotes flutter_localizations, flutter_test e flutter_web_plugins: Copyright 2014 The Flutter Authors. Licença BSD de três cláusulas, reproduzida integralmente em Flutter-SDK-LICENSE.txt. As cópias do aviso central também acompanham os pacotes do SDK coletados como dependências.
+Motor Flutter distribuído pelo projeto rustdesk/engine: Copyright 2013 The Flutter Authors. Licença BSD de três cláusulas, reproduzida integralmente em Flutter-Engine-LICENSE.txt. Referência do repositório associada à tag main consultada em 30/11/2026: bc374ca81eae3f77329ebf7bc98efadfde10018e. A compilação verifica o SHA-256 do arquivo binário previamente analisado. Essa referência não representa uma recompilação independente ou prova de correspondência binária do motor.
+
+WindowInjection.dll / RustDeskTempTopMostWindow: Copyright (c) 2022 fufesou. Licença MIT integral em WindowInjection-LICENSE.txt. Compilado a partir de ecd8d6a139eee76845ea66423fb739af450fda90, conforme a receita.
+
+O driver de monitor virtual usbmmidd v2 é software de Amyuni Technologies Inc., Copyright 2014-2021. https://www.amyuni.com. É fornecido sem modificação dos binários incluídos e com seu License.txt original, cujos termos devem ser preservados. O Grupo Cligma não é autor do driver original. A licença informa que o software pode apresentar publicidade e que há uma versão comercial do fornecedor.
+
+Fontes gratuitos desta versão: https://github.com/igoranicheli-lab/cligma-suporte/releases/tag/cligma-v1.0.1
+Este aviso e a coleta de fontes não constituem certificação jurídica.

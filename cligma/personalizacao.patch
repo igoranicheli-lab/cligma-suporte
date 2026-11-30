@@ -211,14 +211,24 @@ diff --git a/flutter/lib/desktop/pages/desktop_home_page.dart b/flutter/lib/desk
 diff --git a/flutter/lib/desktop/pages/desktop_setting_page.dart b/flutter/lib/desktop/pages/desktop_setting_page.dart
 --- a/flutter/lib/desktop/pages/desktop_setting_page.dart
 +++ b/flutter/lib/desktop/pages/desktop_setting_page.dart
-@@ -2596,6 +2596,22 @@
+@@ -1251,7 +1251,8 @@
+             _OptionCheckBox(
+                 context, 'Enable keyboard/mouse', kOptionEnableKeyboard,
+                 enabled: enabled, fakeValue: fakeValue),
+-            if (isWindows)
++            if (isWindows &&
++                bind.mainGetBuildinOption(key: kOptionHideRemotePrinterSetting) != 'Y')
+               _OptionCheckBox(
+                   context, 'Enable remote printer', kOptionEnableRemotePrinter,
+                   enabled: enabled, fakeValue: fakeValue),
+@@ -2596,6 +2597,22 @@
        return SingleChildScrollView(
          controller: scrollController,
          child: _Card(title: translate('About RustDesk'), children: [
 +          const SelectionArea(
 +            child: Text(
 +                'Suporte Cligma 1.0.1 — versão modificada do RustDesk.\n'
-+                'Personalização do Grupo Cligma em 29/11/2026.\n'
++                'Personalização do Grupo Cligma em 30/11/2026.\n'
 +                'Distribuído sob a GNU AGPL v3. Créditos originais preservados.'),
 +          ),
 +          TextButton(
@@ -234,6 +244,37 @@ diff --git a/flutter/lib/desktop/pages/desktop_setting_page.dart b/flutter/lib/d
            Column(
              crossAxisAlignment: CrossAxisAlignment.start,
              children: [
+diff --git a/flutter/lib/desktop/pages/install_page.dart b/flutter/lib/desktop/pages/install_page.dart
+--- a/flutter/lib/desktop/pages/install_page.dart
++++ b/flutter/lib/desktop/pages/install_page.dart
+@@ -3,6 +3,7 @@
+ import 'package:file_picker/file_picker.dart';
+ import 'package:flutter/material.dart';
+ import 'package:flutter_hbb/common.dart';
++import 'package:flutter_hbb/consts.dart';
+ import 'package:flutter_hbb/desktop/widgets/install_directory_confirmation.dart';
+ import 'package:flutter_hbb/desktop/widgets/tabbar_widget.dart';
+ import 'package:flutter_hbb/models/platform_model.dart';
+@@ -84,7 +85,8 @@
+     final installOptions = jsonDecode(bind.installInstallOptions());
+     startmenu.value = installOptions['STARTMENUSHORTCUTS'] != '0';
+     desktopicon.value = installOptions['DESKTOPSHORTCUTS'] != '0';
+-    printer.value = installOptions['PRINTER'] == '1';
++    printer.value = bind.mainGetBuildinOption(key: kOptionHideRemotePrinterSetting) != 'Y' &&
++        installOptions['PRINTER'] == '1';
+   }
+ 
+   Future<void> _loadPrinterStatus() async {
+@@ -211,7 +213,8 @@
+                   .marginOnly(bottom: 7),
+               Option(desktopicon, label: 'Create desktop icon')
+                   .marginOnly(bottom: 7),
+-              Option(printer, label: 'Install {$appName} Printer'),
++              if (bind.mainGetBuildinOption(key: kOptionHideRemotePrinterSetting) != 'Y')
++                Option(printer, label: 'Install {$appName} Printer'),
+               Container(
+                   padding: EdgeInsets.all(12),
+                   decoration: BoxDecoration(
 diff --git a/src/common.rs b/src/common.rs
 --- a/src/common.rs
 +++ b/src/common.rs
@@ -256,14 +297,28 @@ diff --git a/src/lib.rs b/src/lib.rs
  mod lang;
  #[cfg(not(any(target_os = "android", target_os = "ios")))]
  mod port_forward;
+diff --git a/src/server.rs b/src/server.rs
+--- a/src/server.rs
++++ b/src/server.rs
+@@ -162,7 +162,7 @@
+         }
+     }
+     #[cfg(all(target_os = "windows", feature = "flutter"))]
+-    {
++    if crate::cligma_server::REMOTE_PRINTING_ENABLED {
+         match printer_service::init(&crate::get_app_name()) {
+             Ok(()) => {
+                 log::info!("printer service initialized");
 diff --git a/src/cligma_server.rs b/src/cligma_server.rs
 new file mode 100644
 --- /dev/null
 +++ b/src/cligma_server.rs
-@@ -0,0 +1,67 @@
+@@ -0,0 +1,76 @@
 +use base::config::keys;
 +use hbb_common::{config, log};
 +use std::collections::HashMap;
++
++pub(crate) const REMOTE_PRINTING_ENABLED: bool = false;
 +
 +const SERVER_DEFAULTS: [(&str, &str); 3] = [
 +    (
@@ -291,6 +346,13 @@ new file mode 100644
 +        return;
 +    };
 +    apply_defaults(&mut settings);
++    drop(settings);
++    if let Ok(mut builtin) = config::BUILTIN_SETTINGS.write() {
++        builtin.insert(keys::OPTION_HIDE_REMOTE_PRINTER_SETTINGS.to_owned(), "Y".to_owned());
++    }
++    if let Ok(mut overrides) = config::OVERWRITE_SETTINGS.write() {
++        overrides.insert(keys::OPTION_ENABLE_REMOTE_PRINTER.to_owned(), "N".to_owned());
++    }
 +}
 +
 +#[cfg(test)]

@@ -17,6 +17,22 @@ from urllib.request import url2pathname
 import zipfile
 
 SKIP = {'.git', '.dart_tool', 'target', 'build', '__pycache__', '.idea'}
+VERIFIED_ARCHIVES = {
+    'windows-x64-release.zip': (
+        'ec8cabf36ee4ff24c8d98de25b00e70781eb03876265aee84d0fe554a110036e',
+        'Flutter-Engine-LICENSE.txt'),
+    'usbmmidd_v2.zip': (
+        '629b51e9944762bae73948171c65d09a79595cf4c771a82ebc003fbba5b24f51',
+        'TERCEIROS.txt'),
+}
+
+
+def reject_remote_printer(runtime):
+    forbidden = [p for p in runtime.rglob('*') if p.name.lower().startswith(
+        ('printer_driver_adapter', 'rustdeskprinterdriver'))]
+    if forbidden:
+        raise RuntimeError('Componente de impressão remota no pacote: ' +
+                           ', '.join(str(p.relative_to(runtime)) for p in forbidden))
 
 
 def run(*args, cwd):
@@ -57,6 +73,7 @@ def sha256(path):
 
 
 def prepare(root, out):
+    reject_remote_printer(root / 'rustdesk')
     if out.exists():
         raise RuntimeError('Use uma pasta de saída nova para cada compilação.')
     out.mkdir(parents=True)
@@ -73,7 +90,12 @@ def prepare(root, out):
     notice_dir = root / 'rustdesk' / 'licencas'
     notice_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(root / 'LICENCE', notice_dir / 'GNU-AGPL-3.0.txt')
+    copy_tree(root / '_cligma/cligma/licencas', notice_dir / 'suplementares')
     notices(vendor, notice_dir, 'rust')
+    flutter_exe = shutil.which('flutter') or shutil.which('flutter.bat')
+    if not flutter_exe:
+        raise RuntimeError('Flutter não encontrado no PATH.')
+    flutter_root = Path(flutter_exe).resolve().parent.parent
     config_file = root / 'flutter/.dart_tool/package_config.json'
     config = json.loads(config_file.read_text(encoding='utf-8'))
     for package in config['packages']:
@@ -88,13 +110,19 @@ def prepare(root, out):
         name = package['name']
         copy_tree(source, bundle / 'vendor-dart' / name)
         n = notices(source, notice_dir, 'dart/' + name)
-        manifest['dart_packages'].append({'name': name, 'notice_files': n})
+        inherited = False
+        if n == 0 and name in {'flutter_localizations', 'flutter_test', 'flutter_web_plugins'}:
+            source.relative_to((flutter_root / 'packages').resolve())
+            target = notice_dir / 'dart' / name / 'LICENSE-DO-SDK.txt'
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(flutter_root / 'LICENSE', target)
+            shutil.copy2(flutter_root / 'LICENSE', bundle / 'vendor-dart' / name / 'LICENSE-DO-SDK.txt')
+            n = 1
+            inherited = True
+        manifest['dart_packages'].append({'name': name, 'notice_files': n,
+                                          'inherited_from_flutter_sdk': inherited})
         if n == 0:
             manifest['review_required'].append('Avisos Dart: ' + name)
-    flutter_exe = shutil.which('flutter') or shutil.which('flutter.bat')
-    if not flutter_exe:
-        raise RuntimeError('Flutter não encontrado no PATH.')
-    flutter_root = Path(flutter_exe).resolve().parent.parent
     notices(flutter_root, notice_dir, 'flutter-sdk')
     vcpkg = Path(os.environ['VCPKG_ROOT']).resolve()
     share = vcpkg / 'installed/x64-windows-static/share'
@@ -124,14 +152,18 @@ def prepare(root, out):
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, target)
     manifest['vcpkg_commit'] = run('git', 'rev-parse', 'HEAD', cwd=vcpkg).strip()
-    for name in ['windows-x64-release.zip', 'usbmmidd_v2.zip',
-                 'rustdesk_printer_driver_v4-1.4.zip', 'printer_driver_adapter.zip']:
+    for name, (expected_hash, license_file) in VERIFIED_ARCHIVES.items():
         source = root / name
+        if not source.is_file():
+            raise RuntimeError('Arquivo externo utilizado não foi preservado: ' + name)
         if source.is_file():
+            if sha256(source) != expected_hash:
+                raise RuntimeError('O binário externo mudou; revisar antes de distribuir: ' + name)
             target = bundle / 'external-archives' / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, target)
             record = {'name': name, 'sha256': sha256(source), 'bytes': source.stat().st_size}
+            record['license_notice'] = 'licencas/suplementares/' + license_file
             manifest['external_archives'].append(record)
             # Read original notices without executing anything in the archives.
             with zipfile.ZipFile(source) as archive:
@@ -143,8 +175,7 @@ def prepare(root, out):
                         target = notice_dir / 'externos' / name / path
                         target.parent.mkdir(parents=True, exist_ok=True)
                         target.write_bytes(archive.read(item))
-            manifest['review_required'].append(
-                'Confirmar licença e fontes correspondentes do binário externo: ' + name)
+    manifest['remote_printing'] = {'included': False, 'runtime_package_checked': True}
     if not manifest['native_source_directories']:
         manifest['review_required'].append(
             'Cache nativo sem árvores-fonte: obter fontes indicados pelas receitas vcpkg.')
@@ -160,6 +191,7 @@ def prepare(root, out):
 
 
 def archive(root, out):
+    reject_remote_printer(root / 'rustdesk')
     manifest_file = out / 'manifest.json'
     manifest = json.loads(manifest_file.read_text(encoding='utf-8'))
     bundle = out / 'fontes'

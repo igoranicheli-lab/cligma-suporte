@@ -1,47 +1,41 @@
-SUPORTE CLIGMA 1.0.1 — AJUSTES DE LICENÇA E RASTREABILIDADE
-Preparado em 29/11/2026. Este pacote contém fontes e receita; não contém um EXE novo.
+SUPORTE CLIGMA 1.0.1 — EDIÇÃO SEM IMPRESSÃO REMOTA
+Preparado em 30/11/2026. Contém fontes/insumos e receita. Não contém um novo executável.
 
-O QUE MUDA
-- Tela principal: versão Cligma, licença e botão visível para obter os fontes gratuitamente.
-- Corrige a rolagem da coluna esquerda em telas pequenas, evitando cortar o botão Instalar.
-- Tela Sobre: aviso de modificação, data, créditos e links para licença e fontes da versão 1.0.1.
-- Instalador: inclui a licença AGPL, avisos encontrados das dependências e endereço dos fontes.
-- Compilação: guarda fontes Cargo e Dart, receitas/fontes nativos disponíveis, arquivos binários externos originais e hashes; gera fontes e EXE da mesma execução.
-- Conexão padrão incorporada: suportecligma.ddns.net, relay na porta 21117 e a chave PÚBLICA do servidor Cligma.
-- Configurações salvas anteriormente continuam tendo prioridade. Não define senha de acesso remoto. Veja cligma/SERVIDOR-CLIGMA.txt.
+ALTERAÇÕES
+- Remove da receita os downloads de printer_driver_adapter.zip e rustdesk_printer_driver_v4-1.4.zip.
+- A coleta de fontes e o empacotamento falham se encontrarem os componentes correspondentes na pasta do aplicativo.
+- Não inicializa o serviço de impressão remota; oculta suas configurações e a opção de instalar a impressora virtual. A permissão de impressão fica desativada nesta edição.
+- Preserva controle remoto, clipboard/transferência de arquivos, logo, instalação e servidor suportecligma.ddns.net com a chave pública já utilizada.
+- Preserva a correção de rolagem da coluna esquerda.
+- Inclui licenças completas do Flutter SDK, motor Flutter e WindowInjection, mais o reconhecimento da autoria do driver de monitor virtual Amyuni.
+- Corrige a coleta dos avisos de flutter_localizations, flutter_test e flutter_web_plugins: esses pacotes herdam a licença do SDK, copiada de seu diretório raiz e identificada como tal.
+- Verifica o SHA-256 dos dois arquivos externos restantes contra as versões analisadas. Mudanças nesses downloads interrompem a coleta para nova revisão.
 
-COMO APLICAR NO REPOSITÓRIO igoranicheli-lab/cligma-suporte
-1. Extraia este ZIP em uma pasta nova. Não execute nada em C:\CligmaServidor.
-2. Na branch cligma-windows, envie a pasta cligma/ inteira deste pacote, substituindo os arquivos correspondentes. Mantenha a estrutura de subpastas.
-3. Na branch master, substitua .github/workflows/cligma-windows.yml pelo arquivo deste pacote.
+APLICAÇÃO NO GITHUB, UM PASSO POR VEZ
+1. Extraia em uma pasta nova.
+2. Na branch cligma-windows do repositório igoranicheli-lab/cligma-suporte, envie a pasta cligma/ inteira, substituindo os arquivos correspondentes.
+3. Na branch master, envie .github/workflows/cligma-windows.yml deste pacote, substituindo o anterior. Este arquivo também mudou: precisa ser atualizado.
 4. Execute Actions > Compilar Cligma Windows > Run workflow na master.
-5. Ao terminar, baixe os dois artefatos:
-   Grupo-Cligma-Suporte-Remoto-Windows-x64
-   Grupo-Cligma-Fontes-e-Verificacao-1.0.1
-6. O segundo artefato contém Suporte_Cligma_1.0.1_Fontes_e_Dependencias.zip e VERIFICACAO-DA-COMPILACAO.json. Preserve esses arquivos junto do EXE desta execução.
+5. Baixe os artefatos do executável e de fontes/verificação dessa MESMA execução.
 
-ANTES DE DISTRIBUIR A VERSÃO NOVA
-Abra VERIFICACAO-DA-COMPILACAO.json. Os itens review_required precisam de conferência; a coleta de arquivos não equivale a aprovação jurídica. A receita mantém o motor Flutter e os drivers do processo original e registra os arquivos exatos, mas não presume que o código desses binários externos já foi identificado.
-Somente depois de conferir os resultados, publique a release cligma-v1.0.1 com o EXE, o ZIP de fontes/dependências e o JSON de verificação. Não substitua os fontes da release 1.0.0 pelos da 1.0.1.
-Atualize o link de fontes da página de download para cligma-v1.0.1 ao substituir o executável. O botão do aplicativo aponta especificamente para essa release; ela precisa estar acessível quando a versão nova for distribuída.
+VALIDAÇÃO ANTES DE PUBLICAR
+- Confira o botão Instalar em uma tela pequena e conclua uma instalação de teste.
+- Teste o controle de tela e uma transferência de arquivo pelo servidor Cligma.
+- Confira a ausência da opção de instalar impressora virtual e da seção de impressão remota.
+- Na pasta extraída/instalada não devem existir printer_driver_adapter.dll nem drivers/RustDeskPrinterDriver.
+- Confira VERIFICACAO-DA-COMPILACAO.json e manifest.json novos. Registros antigos da versão anterior não representam este executável.
+- Os avisos complementares devem estar em licencas/suplementares/, além dos avisos copiados das dependências.
+- A release cligma-v1.0.1 deve disponibilizar o novo executável, seus fontes/dependências e o JSON desta compilação. O link do programa aponta para essa release.
+- Mantenha os fontes de versões já distribuídas disponíveis junto das respectivas versões.
 
-COMO CONFERIR NO WINDOWS
-- Abra o programa: o botão Código-fonte desta versão deve aparecer abaixo do logo.
-- Clique no botão e no link da tela Sobre: ambos devem abrir a release 1.0.1 e permitir baixar os fontes sem login.
-- Instale e confira a pasta licencas/ no diretório do aplicativo.
-- Em um perfil Windows novo, confirme que ID, relay e chave já aparecem preenchidos sem configuração manual.
-- Teste uma conexão com um cliente de outra internet e a transferência de arquivos.
+VERSÃO E LIMITES
+Mantém-se 1.0.1 porque esta é a candidata ainda em revisão nesta conversa. Se você já publicou/distribuiu outra variante como 1.0.1, use uma nova versão e ajuste os links antes de distribuir esta.
+A exclusão de componentes requer novo empacotamento: alterar só um documento não remove DLLs já embutidas no EXE antigo.
+Foram verificados aplicação limpa do patch, estrutura da receita e bloqueio de arquivos de impressão no empacotamento; a compilação e o teste completo Windows não foram executados neste ambiente.
+A documentação não é uma certificação jurídica de 100%. O campo legal_certification permanece false. Itens review_required eventualmente presentes precisam ser analisados.
 
-VALIDAÇÃO REALIZADA AQUI
-- O patch completo foi conferido contra a base RustDesk fixada usada anteriormente.
-- A identidade visual e a correção de instalação anteriores foram preservadas.
-- A estrutura YAML foi verificada; os avisos são adicionados antes do empacotamento.
-- O carregamento dos padrões foi conferido nos caminhos de inicialização do núcleo e da interface Flutter; a chave pública tem o formato Ed25519 de 32 bytes.
-- Foram incluídos dois testes Rust para o perfil inicial e a preservação de personalizações. Esses testes ainda precisam ser executados em um ambiente Rust.
-- A rotina de coleta foi exercitada com dependências de teste e gera hashes verificáveis, sem copiar perfis, tokens ou diretórios .git.
-- Não foi executada uma compilação Windows neste ambiente. Este pacote não é certificação de conformidade de 100% e não altera o executável já publicado.
-
-BASE
-RustDesk: 95cca3f661f635b3cc85c04935fe8d96d8f432ef
-hbb_common: fae47e024dd83cef6aaecde0aa7d11731df11649
-Referências: https://www.gnu.org/licenses/agpl-3.0.html e https://www.gnu.org/licenses/gpl-faq.html
+ARQUIVOS
+cligma/: enviar na branch cligma-windows.
+.github/workflows/cligma-windows.yml: enviar na master.
+LICENCE: licença principal preservada.
+INVENTARIO-DEPENDENCIAS-BASE.json: inventário da base; os lockfiles e os manifestos da nova execução registram o estado efetivamente utilizado.
